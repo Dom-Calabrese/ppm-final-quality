@@ -71,14 +71,16 @@ Nothing regressed.
 
 | Check | Before | After |
 |---|---|---|
-| WAVE errors / contrast errors / alerts, Screen 1 | 0 / 0 / 0 | *[fill in from WAVE "after" screenshot]* |
-| WAVE errors / contrast errors / alerts, Screen 2 | 0 / 0 / 0 | *[fill in from WAVE "after" screenshot]* |
+| WAVE errors / contrast errors / alerts, Screen 1 | 0 / 0 / 0 (AIM 10/10) | **0 / 0 / 0 (AIM 10/10)** |
+| WAVE errors / contrast errors / alerts, Screen 2 | 0 / 0 / 0 (AIM 10/10) | **0 / 0 / 0 (AIM 10/10)** |
 | axe violations, all screens and states, desktop | 0 | 0 |
 | axe violations, all screens and states, phone 375px | 1 serious type (target-size) on 3 Screen 2 states | **0** |
 | Page width at 375px | 787px (scrolls sideways) | **375px (fits)** |
 | Back-link tap target height | 21px | **44px** |
 | First Tab press after page load | Search box (skip link and menu skipped) | **Skip link → menu → search** |
 | Keyboard-only workflow | Completable | Completable, in logical order |
+
+WAVE "after" screenshots of the live site, taken 12/3/2026 at 12:59 PM (in `docs/accessibility/`): `wave-after-screen1.png` and `wave-after-screen2.png`.
 
 Phone-width before/after screenshots (in `docs/accessibility/`):
 - `before-reflow-375px.png` and `after-reflow-375px.png`
