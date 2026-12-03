@@ -157,7 +157,20 @@ screen change.
 API-level checks (public key): all 7 rule violations rejected with code P0001 messages; direct
 INSERT into `inspection` refused (permission denied).
 
-## 9. Gaps and inconsistencies found
+## 9. Deployment (Steps 4–5, 2026-12-03)
+
+| Item | Value |
+|---|---|
+| Source code | https://github.com/Dom-Calabrese/ppm-final-quality (public; `.env` verified absent) |
+| Live app | https://ppm-final-quality.vercel.app (Vercel, built from `main`) |
+| Vercel env vars | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` only |
+| Database | Supabase project "Dom-Calabrese project" (us-east-1), schema `ppm` |
+| Live test | PPM-4202-001: Pass by James Chen, packed by Priya Patel (activities 4 and 5) — confirmed in DB |
+| Keep-alive | GitHub Action `.github/workflows/keep-supabase-awake.yml` reads one `ppm.production_order` row every 3 days using repo secrets `SUPABASE_URL` / `SUPABASE_ANON_KEY`; manual run succeeded |
+
+Live bundle checked: contains the Supabase project URL; does not contain DATABASE_URL, the DB password or any secret key.
+
+## 10. Gaps and inconsistencies found
 
 | Gap | Impact | How the MVP handles it |
 |---|---|---|
