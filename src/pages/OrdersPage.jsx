@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabase, friendlyError } from '../supabaseClient.js';
+import { api } from '../api.js';
 import { Messages, PageHeading, StatusBadge, formatDate, navigate } from '../lib/ui.jsx';
 
 // Screen 1 — Production Orders: find an order (by number or by a unit's barcode)
@@ -14,14 +14,13 @@ export default function OrdersPage() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase
-        .from('v_order_summary')
-        .select('*')
-        .order('production_order_id');
-      if (cancelled) return;
-      if (error) setLoadError(friendlyError(error));
-      else setOrders(data);
-      setLoading(false);
+      try {
+        const data = await api.getOrders();
+        if (!cancelled) setOrders(data);
+      } catch (err) {
+        if (!cancelled) setLoadError(err.message);
+      }
+      if (!cancelled) setLoading(false);
     })();
     return () => { cancelled = true; };
   }, []);
@@ -45,15 +44,14 @@ export default function OrdersPage() {
       return;
     }
     setSearching(true);
-    const { data, error } = await supabase
-      .from('v_unit_status')
-      .select('barcode, production_order_id')
-      .ilike('barcode', q)
-      .maybeSingle();
-    setSearching(false);
-    if (error) return setSearchError(friendlyError(error));
-    if (!data) return setSearchError(`No production unit with barcode ${q.toUpperCase()} was found.`);
-    navigate(`/orders/${data.production_order_id}?unit=${encodeURIComponent(data.barcode)}`);
+    try {
+      const data = await api.findUnit(q);
+      navigate(`/orders/${data.production_order_id}?unit=${encodeURIComponent(data.barcode)}`);
+    } catch (err) {
+      setSearchError(err.status === 404 ? `No production unit with barcode ${q.toUpperCase()} was found.` : err.message);
+    } finally {
+      setSearching(false);
+    }
   }
 
   return (

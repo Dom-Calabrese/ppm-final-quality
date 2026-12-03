@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { supabase, friendlyError } from '../supabaseClient.js';
+import { api } from '../api.js';
 import { Messages, PageHeading, StatusBadge, formatDate, formatDateTime } from '../lib/ui.jsx';
 
 const BARCODE_RE = /^[A-Za-z0-9-]{3,50}$/;
@@ -18,22 +18,17 @@ export default function OrderDetailPage({ orderId, initialUnit }) {
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
-    const [o, u, e, d] = await Promise.all([
-      supabase.from('v_order_summary').select('*').eq('production_order_id', orderId).maybeSingle(),
-      supabase.from('v_unit_status').select('*').eq('production_order_id', orderId).order('barcode'),
-      supabase.from('employee').select('employee_id, employee_name, role').in('role', ['Inspector', 'Packer']).order('employee_name'),
-      supabase.from('defect_code').select('*').order('defect_code'),
-    ]);
-    const firstError = [o, u, e, d].find((r) => r.error)?.error;
-    if (firstError) {
-      setLoadError(friendlyError(firstError));
-    } else {
+    try {
+      const data = await api.getOrder(orderId);
       setLoadError('');
-      setOrder(o.data);
-      setUnits(u.data);
-      setInspectors(e.data.filter((x) => x.role === 'Inspector'));
-      setPackers(e.data.filter((x) => x.role === 'Packer'));
-      setDefects(d.data);
+      setOrder(data.order);
+      setUnits(data.units);
+      setInspectors(data.inspectors);
+      setPackers(data.packers);
+      setDefects(data.defects);
+    } catch (err) {
+      if (err.status === 404) setOrder(null);
+      else setLoadError(err.message);
     }
     setLoading(false);
   }, [orderId]);
@@ -100,19 +95,21 @@ export default function OrderDetailPage({ orderId, initialUnit }) {
     }
 
     setSaving(true);
-    const { data, error: rpcError } = await supabase.rpc('record_final_inspection', {
-      p_barcode: barcode,
-      p_inspector_id: Number(insp.inspectorId),
-      p_result: insp.result,
-      p_defect_codes: insp.result === 'Fail' ? insp.defects : [],
-      p_production_order_id: orderId,
-    });
-    setSaving(false);
-
-    if (rpcError) {
-      setError(`Not saved. ${friendlyError(rpcError)}`);
+    let data;
+    try {
+      data = await api.recordInspection({
+        barcode,
+        inspectorId: Number(insp.inspectorId),
+        result: insp.result,
+        defectCodes: insp.result === 'Fail' ? insp.defects : [],
+        productionOrderId: orderId,
+      });
+    } catch (err) {
+      setSaving(false);
+      setError(`Not saved. ${err.message}`);
       return;
     }
+    setSaving(false);
     await load();
     const defectsText = data.defect_codes?.length ? ` Defects: ${data.defect_codes.join(', ')}.` : '';
     setSuccess(
@@ -144,17 +141,19 @@ export default function OrderDetailPage({ orderId, initialUnit }) {
     }
 
     setSaving(true);
-    const { data, error: rpcError } = await supabase.rpc('pack_unit', {
-      p_barcode: barcode,
-      p_packer_id: Number(pack.packerId),
-      p_production_order_id: orderId,
-    });
-    setSaving(false);
-
-    if (rpcError) {
-      setError(`Not saved. ${friendlyError(rpcError)}`);
+    let data;
+    try {
+      data = await api.packUnit({
+        barcode,
+        packerId: Number(pack.packerId),
+        productionOrderId: orderId,
+      });
+    } catch (err) {
+      setSaving(false);
+      setError(`Not saved. ${err.message}`);
       return;
     }
+    setSaving(false);
     await load();
     setSuccess(
       <>

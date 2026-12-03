@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import OrdersPage from './pages/OrdersPage.jsx';
 import OrderDetailPage from './pages/OrderDetailPage.jsx';
-import { configError } from './supabaseClient.js';
 import { markNavigated } from './lib/ui.jsx';
 
 // Tiny hash router:  #/                     -> Screen 1 (Production Orders)
@@ -45,12 +44,7 @@ export default function App() {
         </div>
       </header>
       <main id="main" tabIndex={-1} className="wrap">
-        {configError ? (
-          <div className="msg msg-error" role="alert">
-            <h1>Configuration problem</h1>
-            <p>{configError}</p>
-          </div>
-        ) : route.name === 'order' ? (
+        {route.name === 'order' ? (
           <OrderDetailPage key={route.orderId} orderId={route.orderId} initialUnit={route.unit} />
         ) : (
           <OrdersPage />

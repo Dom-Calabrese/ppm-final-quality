@@ -1,6 +1,7 @@
 # Keeps the free Supabase project from pausing for inactivity.
-# Every 3 days GitHub runs this job: it READS one row from ppm.production_order
-# through the public Data API (same public key the website uses). It never writes.
+# Every 3 days GitHub calls the app's read-only health endpoint on Vercel.
+# That endpoint runs one SELECT against ppm.production_order, so Supabase sees activity.
+# No secrets are needed: the database login lives only in Vercel's server settings.
 # Run it by hand any time: GitHub repo -> Actions -> "Keep Supabase awake" -> Run workflow.
 name: Keep Supabase awake
 
@@ -16,15 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Read one production order (read-only)
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      - name: Call /api/health (read-only)
         run: |
-          headers=(-H "apikey: $SUPABASE_ANON_KEY" -H "Accept-Profile: ppm")
-          case "$SUPABASE_ANON_KEY" in eyJ*) headers+=(-H "Authorization: Bearer $SUPABASE_ANON_KEY");; esac
-          status=$(curl -s -o response.json -w '%{http_code}' "${headers[@]}" \
-            "$SUPABASE_URL/rest/v1/production_order?select=production_order_id&limit=1")
+          status=$(curl -s -o response.json -w '%{http_code}' --max-time 60 \
+            "https://ppm-final-quality.vercel.app/api/health")
           echo "HTTP $status"
           cat response.json; echo
           test "$status" = "200"
