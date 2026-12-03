@@ -1,0 +1,12 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# dependencies / build
+node_modules/
+dist/
+.vercel/
+
+# instructor's brief (not our work)
+ASSIGNMENT.md
