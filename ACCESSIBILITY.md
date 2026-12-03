@@ -62,6 +62,13 @@ WAVE marks these with green and purple icons. They are informational, not errors
 
 The fixes were deployed to Vercel in two commits: `7d7bc54` (target size and reflow) and `734b642` (focus order).
 
+**Regression check after the back-end change (12/3/2026).** The app was later changed so that the browser talks only to Vercel `/api` server functions instead of Supabase. Screens, markup, styles and messages were kept identical. The live site was re-scanned after that redeploy:
+- axe found **0 violations** on every screen and state, at desktop and at 375px phone width.
+- No sideways scrolling.
+- The keyboard walk-through gave the same results: skip link → menu → search, the full inspection form, Inspect buttons moving focus to *Inspector*, and the orange focus outline on every control.
+
+Nothing regressed.
+
 | Check | Before | After |
 |---|---|---|
 | WAVE errors / contrast errors / alerts, Screen 1 | 0 / 0 / 0 | *[fill in from WAVE "after" screenshot]* |
@@ -99,7 +106,7 @@ Phone-width before/after screenshots (in `docs/accessibility/`):
 | 3.3.1 Error identification | Errors appear in text next to the field, with `aria-invalid`; focus moves to the first problem |
 | 3.3.2 Labels or instructions | Hints such as "For example 4201 or PPM-4201-001" are linked with `aria-describedby` |
 | 3.3.3 Error suggestion | Messages say how to fix the problem, e.g. "Select one or more defect codes" |
-| 3.3.4 Error prevention | Saves happen only through validated database functions; the button is disabled while saving to prevent double submits |
+| 3.3.4 Error prevention | Saves happen only through the app's server functions, which validate every input and rule before writing; the button is disabled while saving to prevent double submits |
 | 4.1.2 Name, role, value | Native HTML controls; table buttons have full names, e.g. "Inspect unit PPM-4203-003" |
 | 4.1.3 Status messages | Save confirmations in `role="status"` and errors in `role="alert"`, so screen readers announce them without moving focus |
 
