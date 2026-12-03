@@ -5,12 +5,20 @@ export function navigate(to) {
   window.location.hash = to;
 }
 
-/** Page heading that receives focus when the screen loads, and sets the tab title. */
+// On a fresh page load, leave focus at the top of the page so Tab reaches the skip link
+// and menu first (WCAG 2.4.3). Once the user moves between screens inside the app,
+// focus goes to the new screen's heading so screen-reader users hear where they are.
+let userHasNavigated = false;
+export function markNavigated() {
+  userHasNavigated = true;
+}
+
+/** Page heading that receives focus after in-app navigation, and sets the tab title. */
 export function PageHeading({ title, children }) {
   const ref = useRef(null);
   useEffect(() => {
     document.title = `${title} · PPM Final Inspection`;
-    ref.current?.focus();
+    if (userHasNavigated) ref.current?.focus();
   }, [title]);
   return (
     <h1 ref={ref} tabIndex={-1}>

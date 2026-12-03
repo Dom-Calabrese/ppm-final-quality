@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import OrdersPage from './pages/OrdersPage.jsx';
 import OrderDetailPage from './pages/OrderDetailPage.jsx';
 import { configError } from './supabaseClient.js';
+import { markNavigated } from './lib/ui.jsx';
 
 // Tiny hash router:  #/                     -> Screen 1 (Production Orders)
 //                    #/orders/4201          -> Screen 2 (Final Inspection & Packing)
@@ -19,7 +20,10 @@ export default function App() {
   const [route, setRoute] = useState(parseHash);
 
   useEffect(() => {
-    const onHash = () => setRoute(parseHash());
+    const onHash = () => {
+      markNavigated();
+      setRoute(parseHash());
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
