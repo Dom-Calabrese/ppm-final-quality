@@ -17,7 +17,7 @@ Accessibility was designed in from the start (see section 4). This evaluation ch
 | Screen 1, Production Orders | 0 | 0 | 0 | 4 | 25 | 13 | 10/10 |
 | Screen 2, Order 4203 | 0 | 0 | 0 | 10 | 27 | 20 | 10/10 |
 
-Screenshots: *[insert WAVE "before" screenshots of Screen 1 and Screen 2]*
+Screenshots (in `docs/accessibility/`): `wave-before-screen1.png` and `wave-before-screen2.png`. They were taken around 4:34 PM on 12/3/2026 on the pre-correction deployment (commit ec60ac0, before fix 7d7bc54). By then the database had been restored to the original ppm schema, and that old build read its data through views that no longer exist. So the screenshots show the app's error message instead of order data. The page structure WAVE checks is the same: header, navigation, skip link, headings, form labels and colors. WAVE again reported 0 errors, 0 contrast errors and 0 alerts (AIM 10/10) on both screens. The feature, structure and ARIA counts are lower than in the table above only because the data-driven parts (order table, unit list, inspection form) were not shown.
 
 ### axe-core results (live site)
 | Screen / state | Desktop 1280px | Phone 375px |

@@ -44,48 +44,50 @@ Not used: bom_component, rework_authorization, correction. item_type is display 
 
 ## 3. Screens and UI-to-ERD mapping
 
+Annotated screenshots of the live app: `docs/annotated/annotated-screen1-production-orders.png` and `docs/annotated/annotated-screen2-inspection-packing.png`. The numbered callouts match the # column in the tables below.
+
 ### Screen 1 — Production Orders (find an order)
 
-| UI element | Type | ppm.table.column / calculation | Purpose / business logic |
-|---|---|---|---|
-| Search box (order # or barcode) | Functional | filters production_order.production_order_id, production_item.barcode | Finds an order directly, or the order a scanned unit belongs to |
-| Production Order # | Database | production_order.production_order_id | Identifies the order |
-| Released | Database | production_order.release_date | Release date |
-| Item | Database | item.item_code + item.item_name (via routing.item_id) | What is being built |
-| Routing Rev | Database | routing.revision_no | Which recipe revision |
-| Customer / Sales Order | Database | sales_order.customer_name, sales_order.sales_order_id (via production_allocation → sales_order_line) | Who the units ship to |
-| Planned | Database | production_order.quantity_planned | Target number of units |
-| Passed | Derived | count of units whose latest OP-90 inspection.result = 'Pass' (including packed units) | Progress |
-| Failed | Derived | count of units whose latest OP-90 inspection.result = 'Fail' | Quality problems |
-| Packed | Derived | count of units with an OP-100 operation_activity where activity_status = 'Completed' | Progress |
-| Left to pack | Derived | quantity_planned − Packed | Work remaining |
-| Status | Database | production_order.order_status | Planned / Completed |
-| "Open" button | Functional | — | Goes to Screen 2 for that order |
+| # | UI element | Type | ppm.table.column / calculation | Purpose / business logic |
+|---|---|---|---|---|
+| 1 | Search box (order # or barcode) | Functional | filters production_order.production_order_id, production_item.barcode | Finds an order directly, or the order a scanned unit belongs to |
+| 2 | Production Order # | Database | production_order.production_order_id | Identifies the order |
+| 3 | Released | Database | production_order.release_date | Release date |
+| 4 | Item | Database | item.item_code + item.item_name (via routing.item_id) | What is being built |
+| 5 | Routing Rev | Database | routing.revision_no | Which recipe revision |
+| 6 | Customer / Sales Order | Database | sales_order.customer_name, sales_order.sales_order_id (via production_allocation → sales_order_line) | Who the units ship to |
+| 7 | Planned | Database | production_order.quantity_planned | Target number of units |
+| 8 | Passed | Derived | count of units whose latest OP-90 inspection.result = 'Pass' (including packed units) | Progress |
+| 9 | Failed | Derived | count of units whose latest OP-90 inspection.result = 'Fail' | Quality problems |
+| 10 | Packed | Derived | count of units with an OP-100 operation_activity where activity_status = 'Completed' | Progress |
+| 11 | Left to pack | Derived | quantity_planned − Packed | Work remaining |
+| 12 | Status | Database | production_order.order_status | Planned / Completed |
+| 13 | "Open" button | Functional | — | Goes to Screen 2 for that order |
 
 ### Screen 2 — Final Inspection & Packing (one order)
 
-| UI element | Type | ppm.table.column / calculation | Purpose / business logic |
-|---|---|---|---|
-| Order header (order #, item, revision, customer, released, status) | Database | as on Screen 1 | Context |
-| Final inspection step | Derived | routing_step with the highest sequence_no where requires_inspection = true, + operation.operation_name/description | Shows which step is the final inspection (OP-90) |
-| Progress | Derived | packed / passed / failed / not-inspected counts | Progress |
-| Units table: Barcode | Database | production_item.barcode | Unit identity |
-| Units table: Status | Derived | Not inspected / Passed – ready to pack / Failed – on hold / Packed, from the latest inspection.result and the OP-100 activity | Drives which actions are allowed |
-| Units table: Final inspection (result, by, at) | Database | inspection.result, employee.employee_name (inspection.inspector_id), inspection.inspection_time | Traceability |
-| Units table: Defects | Database | inspection_defect.defect_code | Why the unit failed |
-| Units table: Packed (by, at) | Database | employee.employee_name (operation_activity.employee_id), operation_activity.end_time at OP-100 | Traceability |
-| Units table: Inspect / Pack buttons | Functional | — | Fill the barcode into the matching form |
-| **Record final inspection form** | | | |
-| Unit barcode | Functional → Database | production_item.barcode → production_item_id | Must be a unit on this order with no final inspection yet |
-| Inspector | Database | inspection.inspector_id → employee (role = 'Inspector') | Who inspected |
-| Result (Pass / Fail) | Database | inspection.result | Pass or Fail |
-| Defects found (checkboxes, shown for Fail) | Database | inspection_defect.defect_code → defect_code | Required for Fail, not allowed for Pass |
-| "Record inspection" button | Functional | `POST /api/inspections` → inserts operation_activity (OP-90 step, attempt 1, Completed) + inspection + inspection_defect in **one transaction** | Saves the result |
-| **Pack a unit form** | | | |
-| Unit barcode | Functional → Database | production_item.barcode | Must have passed final inspection |
-| Packer | Database | operation_activity.employee_id → employee (role = 'Packer') | Who packed |
-| "Pack unit" button | Functional | `POST /api/pack` → inserts operation_activity at the OP-100 step (Completed); may update production_order.order_status | Packs the unit |
-| Confirmation / error message area | Functional | — | Announced to screen readers; shown only after the server answers |
+| # | UI element | Type | ppm.table.column / calculation | Purpose / business logic |
+|---|---|---|---|---|
+| 14 | Order header (order #, item, revision, customer, released, status) | Database | as on Screen 1 | Context |
+| 15 | Final inspection step | Derived | routing_step with the highest sequence_no where requires_inspection = true, + operation.operation_name/description | Shows which step is the final inspection (OP-90) |
+| 16 | Progress | Derived | packed / passed / failed / not-inspected counts | Progress |
+| 17 | Units table: Barcode | Database | production_item.barcode | Unit identity |
+| 18 | Units table: Status | Derived | Not inspected / Passed – ready to pack / Failed – on hold / Packed, from the latest inspection.result and the OP-100 activity | Drives which actions are allowed |
+| 19 | Units table: Final inspection (result, by, at) | Database | inspection.result, employee.employee_name (inspection.inspector_id), inspection.inspection_time | Traceability |
+| 20 | Units table: Defects | Database | inspection_defect.defect_code | Why the unit failed |
+| 21 | Units table: Packed (by, at) | Database | employee.employee_name (operation_activity.employee_id), operation_activity.end_time at OP-100 | Traceability |
+| 22 | Units table: Inspect / Pack buttons | Functional | — | Fill the barcode into the matching form |
+| | **Record final inspection form** | | | |
+| 23 | Unit barcode | Functional → Database | production_item.barcode → production_item_id | Must be a unit on this order with no final inspection yet |
+| 24 | Inspector | Database | inspection.inspector_id → employee (role = 'Inspector') | Who inspected |
+| 25 | Result (Pass / Fail) | Database | inspection.result | Pass or Fail |
+| 26 | Defects found (checkboxes, shown for Fail) | Database | inspection_defect.defect_code → defect_code | Required for Fail, not allowed for Pass |
+| 27 | "Record inspection" button | Functional | `POST /api/inspections` → inserts operation_activity (OP-90 step, attempt 1, Completed) + inspection + inspection_defect in **one transaction** | Saves the result |
+| | **Pack a unit form** | | | |
+| 28 | Unit barcode | Functional → Database | production_item.barcode | Must have passed final inspection |
+| 29 | Packer | Database | operation_activity.employee_id → employee (role = 'Packer') | Who packed |
+| 30 | "Pack unit" button | Functional | `POST /api/pack` → inserts operation_activity at the OP-100 step (Completed); may update production_order.order_status | Packs the unit |
+| 31 | Confirmation / error message area | Functional | — | Announced to screen readers; shown only after the server answers |
 
 ## 4. Business rules — enforced on the server, so they cannot be bypassed
 
